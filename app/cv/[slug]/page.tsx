@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function PublicCvPage({ params }: Props) {
   const { slug } = await params;
   const supabase = await createClient();
-  // Public: document names/categories only (no files / storage paths)
+  // Public: names only, plus course files for the eye preview
   const data = await loadCvBySlug(supabase, slug, {
     includeDocuments: true,
     documentMetaOnly: true,

@@ -4,7 +4,15 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { BrandMark } from "@/components/brand/BrandMark";
-import type { CvData, Project, Certification } from "@/lib/types";
+import type { CvData, DocumentRow, Project, Certification } from "@/lib/types";
+
+const DocumentViewer = dynamic(
+  () =>
+    import("@/components/documents/DocumentViewer").then(
+      (m) => m.DocumentViewer,
+    ),
+  { ssr: false },
+);
 
 const RequestCvModal = dynamic(
   () =>
@@ -218,14 +226,7 @@ export function PublicCvDashboard({ data }: Props) {
             <Section title="Cursos">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {courses.map((course) => (
-                  <article
-                    key={course.id}
-                    className="fc-card p-4 transition hover:-translate-y-0.5"
-                  >
-                    <h3 className="text-[15px] font-semibold leading-snug">
-                      {course.nombre}
-                    </h3>
-                  </article>
+                  <CourseCard key={course.id} course={course} />
                 ))}
               </div>
             </Section>
@@ -299,6 +300,48 @@ function ContactRow({
         <div className="break-words text-[13px] text-on-surface">{value}</div>
       </div>
     </li>
+  );
+}
+
+function courseFileUrl(path: string) {
+  if (!path) return null;
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base) return null;
+  return `${base}/storage/v1/object/public/documents/${path}`;
+}
+
+function CourseCard({ course }: { course: DocumentRow }) {
+  const [open, setOpen] = useState(false);
+  const url = courseFileUrl(course.storage_path);
+
+  return (
+    <article className="fc-card flex items-start justify-between gap-3 p-4">
+      <h3 className="min-w-0 text-[15px] font-semibold leading-snug">
+        {course.nombre}
+      </h3>
+      {url ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`Ver ${course.nombre}`}
+          title="Ver documento"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2 hover:text-on-surface"
+        >
+          <span className="material-symbols-outlined text-[18px]">
+            visibility
+          </span>
+        </button>
+      ) : null}
+      {url && open ? (
+        <DocumentViewer
+          open
+          onClose={() => setOpen(false)}
+          url={url}
+          mimeType={course.mime_type || "application/pdf"}
+          nombre={course.nombre}
+        />
+      ) : null}
+    </article>
   );
 }
 

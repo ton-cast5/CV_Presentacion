@@ -71,7 +71,9 @@ async function loadCvByProfile(
         ? documentMetaOnly
           ? supabase
               .from("documents")
-              .select("id, category, nombre, sort_order, profile_id")
+              .select(
+                "id, category, nombre, mime_type, storage_path, sort_order, profile_id",
+              )
               .eq("profile_id", profile.id)
               .order("sort_order", { ascending: true })
           : supabase
@@ -85,26 +87,31 @@ async function loadCvByProfile(
   let docs: DocumentRow[] = [];
   if (includeDocuments && documents.data) {
     if (documentMetaOnly) {
-      // Public: names/categories only — never expose storage paths or files
+      // Public: names only. Course files stay viewable; other categories stay hidden.
       docs = (
         documents.data as {
           id: string;
           profile_id: string;
           category: DocumentRow["category"];
           nombre: string;
+          mime_type?: string | null;
+          storage_path?: string | null;
           sort_order: number;
         }[]
-      ).map((d) => ({
-        id: d.id,
-        profile_id: d.profile_id,
-        category: d.category,
-        nombre: d.nombre,
-        descripcion: "",
-        mime_type: "",
-        storage_path: "",
-        size: 0,
-        sort_order: d.sort_order ?? 0,
-      }));
+      ).map((d) => {
+        const isCourse = d.category === "course";
+        return {
+          id: d.id,
+          profile_id: d.profile_id,
+          category: d.category,
+          nombre: d.nombre,
+          descripcion: "",
+          mime_type: isCourse ? d.mime_type || "" : "",
+          storage_path: isCourse ? d.storage_path || "" : "",
+          size: 0,
+          sort_order: d.sort_order ?? 0,
+        };
+      });
     } else {
       docs = documents.data as DocumentRow[];
     }
