@@ -64,6 +64,7 @@ export function PublicCvDashboard({ data }: Props) {
   const address = (profile.direccion || "").trim();
   const latestJob = experience[0];
   const channel = requestChannel(profile);
+  const courses = documents.filter((d) => d.category === "course");
 
   return (
     <div className="min-h-screen bg-background">
@@ -208,6 +209,23 @@ export function PublicCvDashboard({ data }: Props) {
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {projects.map((p) => (
                   <ProjectCard key={p.id} project={p} />
+                ))}
+              </div>
+            </Section>
+          ) : null}
+
+          {courses.length > 0 ? (
+            <Section title="Cursos">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {courses.map((course) => (
+                  <article
+                    key={course.id}
+                    className="fc-card p-4 transition hover:-translate-y-0.5"
+                  >
+                    <h3 className="text-[15px] font-semibold leading-snug">
+                      {course.nombre}
+                    </h3>
+                  </article>
                 ))}
               </div>
             </Section>
